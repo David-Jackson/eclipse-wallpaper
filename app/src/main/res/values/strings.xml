@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Eclipse 2026</string>
+    <string name="description">The total solar eclipse of 12 August 2026 in real time. Tap an empty spot to watch it all in 15 seconds.</string>
+    <string name="no_picker">This phone has no live wallpaper picker</string>
+    <color name="icon_background">#17151F</color>
+</resources>

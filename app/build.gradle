@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+def build = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+def keystore = System.getenv('KEYSTORE_FILE')
+
+android {
+    namespace 'io.github.davidjackson.eclipsewallpaper'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.davidjackson.eclipsewallpaper'
+        minSdk 27
+        targetSdk 35
+        versionCode build
+        versionName "1.0.$build"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        release {
+            if (keystore) {
+                storeFile file(keystore)
+                storeType 'pkcs12'
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'eclipse'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release { if (keystore) signingConfig signingConfigs.release }
+    }
+}
+
+dependencies { testImplementation 'junit:junit:4.13.2' }
