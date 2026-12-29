@@ -27,3 +27,9 @@ signed with the same key, so keep a backup outside GitHub.
 
 The pictures in `app/src/main/assets` are made by `eclipse-mosaic-2026/seestar/wallpaper.py` in the `observatory`
 repository.
+
+## Rights
+
+The photographs, and the pictures made from them, are all rights reserved. Please don't reuse them without permission.
+
+The app collects nothing: see its [privacy policy](https://david-jackson.github.io/eclipse-wallpaper/privacy).
