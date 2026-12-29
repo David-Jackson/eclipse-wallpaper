@@ -14,8 +14,10 @@ drawn 3x their true size.
 
 ## Installing
 
-Download `eclipse-wallpaper.apk` from the latest [release](https://github.com/David-Jackson/eclipse-wallpaper/releases)
-on the phone, open it and allow the install. Then open the **Eclipse 2026** app, choose one and tap **Set wallpaper**.
+Get it from [Google Play](https://play.google.com/store/apps/details?id=io.github.davidjackson.eclipsewallpaper), then open the **Eclipse 2026** app, choose one and tap **Set wallpaper**.
+
+The APKs under [releases](https://github.com/David-Jackson/eclipse-wallpaper/releases) may be signed with a different
+key from the Play version. If so, uninstall one before installing the other.
 
 ## Building
 
