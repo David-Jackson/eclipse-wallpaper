@@ -52,17 +52,18 @@ adb shell input keyevent HOME; sleep 4; shot 3-home
 adb shell dumpsys wallpaper | grep -q "$PKG" || { echo 'not set as wallpaper'; exit 1; }
 
 # 12 August follows the clock
-adb shell setprop persist.sys.timezone America/New_York
+adb shell cmd alarm set-timezone UTC > /dev/null || true
 for t in 19:50:00 20:29:50 20:30:35 20:45:00 21:21:00; do
     adb shell input keyevent SLEEP; sleep 1
-    adb shell "TZ=America/New_York date 0812${t:0:2}${t:3:2}2027.${t:6:2}" > /dev/null
+    adb shell "TZ=UTC date 0812${t:0:2}${t:3:2}2027.${t:6:2}" > /dev/null
     adb shell input keyevent WAKEUP; sleep 1; adb shell wm dismiss-keyguard
     adb shell input keyevent HOME; sleep 4; shot "4-anniversary-${t//:/}"
 done
 
 # Tap an empty spot
-adb shell input tap 540 1100
-for i in 1 2 3 4 5 6; do sleep 1.5; shot "5-tap-$i"; done
+adb shell screenrecord --time-limit 25 --size 540x1200 /sdcard/tap.mp4 &
+sleep 2; adb shell input tap 540 1100
+wait $!; adb pull /sdcard/tap.mp4 shots/5-tap.mp4
 
 adb shell dumpsys gfxinfo $PKG > shots/gfxinfo.txt || true
 adb shell dumpsys meminfo $PKG > shots/meminfo.txt || true
