@@ -1,0 +1,44 @@
+# Encrypts the signing key for Google Play, so that store updates install over copies from the releases page.
+# Give it the public encryption key that the Play Console shows under App signing. Only Google can read the result.
+name: Signing key for Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      encryption_key:
+        description: Contents of encryption_public_key.pem from the Play Console
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  encrypt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Encrypt
+        env:
+          ENCRYPTION_KEY: ${{ inputs.encryption_key }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfO https://www.gstatic.com/play-apps-publisher-rapid/signing-tool/prod/pepk.jar
+          # A pasted key can lose its line breaks
+          { echo '-----BEGIN PUBLIC KEY-----'
+            echo "$ENCRYPTION_KEY" | sed 's/-----[A-Z ]*-----//g' | tr -d ' \r\n' | fold -w 64; echo
+            echo '-----END PUBLIC KEY-----'; } > public.pem
+          echo "$KEYSTORE_BASE64" | base64 -d > release.p12
+          java -jar pepk.jar --keystore=release.p12 --alias=eclipse --output="$GITHUB_WORKSPACE/signing-key-for-google.zip" \
+            --include-cert --rsa-aes-encryption --encryption-key-path=public.pem \
+            --keystore-pass="$KEYSTORE_PASSWORD" --key-pass="$KEYSTORE_PASSWORD"
+          rm release.p12
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: signing-key-for-google
+          path: signing-key-for-google.zip
+          retention-days: 1

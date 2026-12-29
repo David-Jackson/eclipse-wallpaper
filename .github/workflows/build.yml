@@ -20,7 +20,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v6.5.0
         with:
-          gradle-version: 8.9
+          gradle-version: 8.13
       - name: Unpack the signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -31,20 +31,27 @@ jobs:
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          gradle --no-daemon testReleaseUnitTest lintRelease assembleRelease
+          gradle --no-daemon testReleaseUnitTest lintRelease assembleRelease bundleRelease
           cp app/build/outputs/apk/release/app-release.apk eclipse-wallpaper.apk
+          cp app/build/outputs/bundle/release/app-release.aab eclipse-wallpaper.aab
           "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" verify --print-certs eclipse-wallpaper.apk
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: apk
-          path: eclipse-wallpaper.apk
+          path: |
+            eclipse-wallpaper.apk
+            eclipse-wallpaper.aab
 
   phone:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        android: [34, 36]
     env:
-      IMAGE_FOLDER: /usr/local/lib/android/sdk/system-images/android-34/google_apis/x86_64
+      IMAGE_FOLDER: /usr/local/lib/android/sdk/system-images/android-${{ matrix.android }}/google_apis/x86_64
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/download-artifact@v7
@@ -58,19 +65,19 @@ jobs:
       - uses: actions/cache@v6.1.0
         with:
           path: ${{ env.IMAGE_FOLDER }}
-          key: android-34-google_apis-x86_64
+          key: android-${{ matrix.android }}-google_apis-x86_64
       - name: Download the simulated phone, trying again if it is cut off
         run: |
           sudo chown -R "$USER" "$ANDROID_HOME"
           for i in 1 2 3 4 5 6; do
             [ -s "$IMAGE_FOLDER/system.img" ] && exit 0
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'system-images;android-34;google_apis;x86_64' > /dev/null || true
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'system-images;android-${{ matrix.android }};google_apis;x86_64' > /dev/null || true
             [ -s "$IMAGE_FOLDER/system.img" ] || sleep $((i * 20))
           done
           [ -s "$IMAGE_FOLDER/system.img" ]
       - uses: ReactiveCircus/android-emulator-runner@v2.38.0
         with:
-          api-level: 34
+          api-level: ${{ matrix.android }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
@@ -79,7 +86,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.android }}
           path: shots
 
   release:
@@ -92,6 +99,6 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: apk
-      - run: gh release create "$GITHUB_REF_NAME" eclipse-wallpaper.apk --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" eclipse-wallpaper.apk eclipse-wallpaper.aab --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

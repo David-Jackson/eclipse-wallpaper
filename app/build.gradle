@@ -1,17 +1,18 @@
 plugins { id 'com.android.application' }
 
 def build = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+def tag = System.getenv('GITHUB_REF_TYPE') == 'tag' ? System.getenv('GITHUB_REF_NAME') : null
 def keystore = System.getenv('KEYSTORE_FILE')
 
 android {
     namespace 'io.github.davidjackson.eclipsewallpaper'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'io.github.davidjackson.eclipsewallpaper'
         minSdk 27
-        targetSdk 35
+        targetSdk 36
         versionCode build
-        versionName "1.0.$build"
+        versionName tag ? tag.substring(1) : "build $build"
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
