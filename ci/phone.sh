@@ -29,8 +29,14 @@ P
     echo "nothing matching '$1' on screen"; shot "missing"; return 1
 }
 
-adb install eclipse-wallpaper.apk
+trap 'adb logcat -d > shots/logcat.txt' EXIT
+
 adb root; adb wait-for-device; sleep 3
+# A freshly started emulator is slow enough for its own apps to be reported as hung.
+adb shell settings put global hide_error_dialogs 1
+sleep 60
+adb shell input keyevent HOME; sleep 5
+adb install eclipse-wallpaper.apk
 adb shell settings put global auto_time 0
 adb shell settings put system screen_off_timeout 1800000
 adb logcat -c
@@ -61,4 +67,4 @@ for i in 1 2 3 4 5 6; do sleep 1.5; shot "5-tap-$i"; done
 adb shell dumpsys gfxinfo $PKG > shots/gfxinfo.txt || true
 adb shell dumpsys meminfo $PKG > shots/meminfo.txt || true
 adb logcat -d > shots/logcat.txt
-if grep -E "FATAL EXCEPTION|EclipseWallpaper: frame skipped" shots/logcat.txt; then exit 1; fi
+if grep -E "FATAL EXCEPTION|ANR in $PKG|EclipseWallpaper: frame skipped" shots/logcat.txt; then exit 1; fi
