@@ -42,7 +42,9 @@ jobs:
   phone:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    env:
+      IMAGE_FOLDER: /usr/local/lib/android/sdk/system-images/android-34/google_apis/x86_64
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/download-artifact@v7
@@ -53,6 +55,19 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - uses: actions/cache@v6.1.0
+        with:
+          path: ${{ env.IMAGE_FOLDER }}
+          key: android-34-google_apis-x86_64
+      - name: Download the simulated phone, trying again if it is cut off
+        run: |
+          sudo chown -R "$USER" "$ANDROID_HOME"
+          for i in 1 2 3 4 5 6; do
+            [ -s "$IMAGE_FOLDER/system.img" ] && exit 0
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'system-images;android-34;google_apis;x86_64' > /dev/null || true
+            [ -s "$IMAGE_FOLDER/system.img" ] || sleep $((i * 20))
+          done
+          [ -s "$IMAGE_FOLDER/system.img" ]
       - uses: ReactiveCircus/android-emulator-runner@v2.38.0
         with:
           api-level: 34
