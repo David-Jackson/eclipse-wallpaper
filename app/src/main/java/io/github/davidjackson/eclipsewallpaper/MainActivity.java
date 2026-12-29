@@ -13,13 +13,13 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        setTitle(R.string.choose);
         setContentView(R.layout.main);
-        findViewById(R.id.landscape).setOnClickListener(v -> preview(EclipseWallpaper.class));
         findViewById(R.id.centred).setOnClickListener(v -> preview(CentredWallpaper.class));
+        findViewById(R.id.landscape).setOnClickListener(v -> preview(EclipseWallpaper.class));
     }
 
     private void preview(Class<?> wallpaper) {
+        EclipseWallpaper.views(this).edit().remove(wallpaper.getName()).apply();       // start with the view chosen here
         try {
             startActivity(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
                     WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, new ComponentName(this, wallpaper)));

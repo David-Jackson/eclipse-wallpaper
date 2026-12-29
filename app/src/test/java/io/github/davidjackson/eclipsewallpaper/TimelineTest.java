@@ -53,6 +53,14 @@ public class TimelineTest {
     }
 
     @Test
+    public void closeupBringsTheSunToTheMiddle() {
+        Closeup c = new Closeup(300, 900, 540, 1200, 7);
+        assertEquals(1, c.scale(0), 1e-9);
+        assertEquals(540, c.x + c.scale(1) * (300 - c.x), 1e-6);
+        assertEquals(1200, c.y + c.scale(1) * (900 - c.y), 1e-6);
+    }
+
+    @Test
     public void wholePathIsOnScreen() {
         int[][] screens = {{1080, 1920}, {1080, 2400}, {1440, 3120}, {1080, 2640}, {2400, 1080}, {2200, 2480}, {720, 1600}};
         for (int[] s : screens) {

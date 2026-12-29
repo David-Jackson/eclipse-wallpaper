@@ -22,7 +22,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The Sun crossing the sky over the landscape. */
-final class LandscapeScene implements Scene {
+final class LandscapeScene {
+    private static final float SUN = 117;     // width of the Sun in the pictures
+
     private final AssetManager assets;
     private final Paint smooth = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint light = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -65,8 +67,7 @@ final class LandscapeScene implements Scene {
     }
 
     /** Draw the part of the photo that this screen shows once, at screen size. */
-    @Override
-    public void prepare(int width, int height) throws IOException {
+    void prepare(int width, int height) throws IOException {
         if (seconds == null) readTables();
         BitmapRegionDecoder photo;
         try (InputStream in = assets.open("background.jpg")) {
@@ -101,18 +102,37 @@ final class LandscapeScene implements Scene {
         return new RectF(framing.left + s * l, framing.top + s * t, framing.left + s * r, framing.top + s * b);
     }
 
-    @Override
-    public void draw(Canvas c, double second, double alpha) throws IOException {
+    void draw(Canvas c, double second, double alpha) throws IOException {
         c.drawBitmap(background, 0, 0, null);
         drawSun(c, second, alpha);
     }
 
-    private void drawSun(Canvas c, double t, double alpha) throws IOException {
-        int last = seconds.length - 1;
-        if (t >= Timeline.SUNSET || alpha <= 0) return;
+    float sunWidth() {
+        return SUN * framing.scale;
+    }
+
+    /** Where the Sun is on the screen. */
+    float[] sunAt(double t) {
+        int i = before(t);
+        float f = towardsNext(i, t);
+        return new float[] {framing.left + framing.scale * (xs[i] + f * (xs[i + 1] - xs[i])),
+                framing.top + framing.scale * (ys[i] + f * (ys[i + 1] - ys[i]))};
+    }
+
+    private int before(double t) {
         int i = 0;
-        while (i < last - 1 && seconds[i + 1] <= t) i++;
-        float f = (float) Timeline.clip((t - seconds[i]) / (seconds[i + 1] - seconds[i]));
+        while (i < seconds.length - 2 && seconds[i + 1] <= t) i++;
+        return i;
+    }
+
+    private float towardsNext(int i, double t) {
+        return (float) Timeline.clip((t - seconds[i]) / (seconds[i + 1] - seconds[i]));
+    }
+
+    private void drawSun(Canvas c, double t, double alpha) throws IOException {
+        if (t >= Timeline.SUNSET || alpha <= 0) return;
+        int i = before(t);
+        float f = towardsNext(i, t);
         String name = names[f < .5f ? i : i + 1];
         if (!name.equals(sunName)) {
             try (InputStream in = assets.open("sun/" + name + ".jpg")) {
@@ -120,17 +140,16 @@ final class LandscapeScene implements Scene {
             }
             sunName = name;
         }
-        float x = xs[i] + f * (xs[i + 1] - xs[i]), y = ys[i] + f * (ys[i + 1] - ys[i]);
-        float hw = sun.getWidth() / 2f, hh = sun.getHeight() / 2f;
+        float[] at = sunAt(t);
+        float hw = framing.scale * sun.getWidth() / 2, hh = framing.scale * sun.getHeight() / 2;
         light.setAlpha((int) Math.round(255 * alpha));
         c.save();
         c.clipRect(0, 0, c.getWidth(), framing.top + framing.scale * skyline);
-        c.drawBitmap(sun, null, toScreen(x - hw, y - hh, x + hw, y + hh), light);
+        c.drawBitmap(sun, null, new RectF(at[0] - hw, at[1] - hh, at[0] + hw, at[1] + hh), light);
         c.restore();
     }
 
-    @Override
-    public WallpaperColors colors() {
+    WallpaperColors colors() {
         return WallpaperColors.fromBitmap(background);
     }
 }
