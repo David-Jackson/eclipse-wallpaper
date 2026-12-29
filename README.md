@@ -1,6 +1,6 @@
 # Eclipse 2026 live wallpaper
 
-An Android live wallpaper of the total solar eclipse of 12 August 2026, seen from 41.9997, -5.6816 in Spain.
+An Android live wallpaper of the total solar eclipse of 12 August 2026, seen from Benavente, Spain.
 
 There are two to choose from: the **Sun in the centre** of a black screen, held still while the eclipse goes on, or the
 Sun crossing the sky **over the landscape**. Double tap an empty spot on the home screen to zoom from one to the other.
@@ -9,7 +9,7 @@ Sun crossing the sky **over the landscape**. Double tap an empty spot on the hom
 - Tap an empty spot on the home screen to watch the whole eclipse in 15 seconds. Tap again to stop.
 - Every 12 August it follows the clock: totality comes at 20:30:35, as it did on the day.
 
-The Suns come from a SeeStar S30 Pro timelapse by Dave Jackson. Over the landscape, which was photographed from the same spot, they are
+The Suns come from a Seestar S30 Pro timelapse by Dave Jackson. Over the landscape, which was photographed from the same spot, they are
 drawn 3x their true size.
 
 ## Installing

@@ -171,7 +171,7 @@ public class EclipseWallpaper extends WallpaperService {
                 c = holder.lockHardwareCanvas();
                 if (c != null) {
                     scene.draw(c, t, alpha, zoom);
-                    if (isPreview()) c.drawText(getString(R.string.credit), c.getWidth() / 2f, c.getHeight() * .19f, credit);
+                    if (isPreview()) drawCredit(c);
                 }
             } catch (IOException | IllegalStateException e) {
                 Log.w(TAG, "frame skipped", e);
@@ -179,6 +179,12 @@ public class EclipseWallpaper extends WallpaperService {
                 if (c != null) holder.unlockCanvasAndPost(c);
             }
             if (visible) choreographer.postFrameCallbackDelayed(tick, wait);
+        }
+
+        private void drawCredit(Canvas c) {
+            float x = c.getWidth() / 2f, y = c.getHeight() * .18f;
+            c.drawText(getString(R.string.credit), x, y, credit);
+            c.drawText(getString(R.string.credit_details), x, y + 1.5f * credit.getTextSize(), credit);
         }
 
         @Override

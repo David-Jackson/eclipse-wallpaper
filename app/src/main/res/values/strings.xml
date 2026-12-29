@@ -6,7 +6,8 @@
     <string name="centred">Sun in the centre</string>
     <string name="centred_description">The total solar eclipse of 12 August 2026 in real time, the Sun held still on black. Tap an empty spot to watch it all in 15 seconds, or double tap to zoom out.</string>
     <string name="description">The total solar eclipse of 12 August 2026 in real time. Tap an empty spot to watch it all in 15 seconds, or double tap to zoom in.</string>
-    <string name="credit">Dave Jackson, circa August 2026 in Spain</string>
+    <string name="credit">Photographed by Dave Jackson</string>
+    <string name="credit_details">Seestar S30 Pro · Benavente, Spain · August 2026</string>
     <string name="hint">On the home screen, tap an empty spot to watch the whole eclipse, or double tap to zoom in or out.</string>
     <string name="no_picker">This phone has no live wallpaper picker</string>
     <color name="icon_background">#17151F</color>
