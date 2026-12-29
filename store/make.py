@@ -10,12 +10,10 @@ MAIN = ROOT / 'app/src/main'
 OUT = ROOT / 'store/graphics'
 OUT.mkdir(exist_ok=True)
 
-# The middle 72/108 of an adaptive icon is what shows; the store rounds the corners itself.
-front = Image.open(MAIN / 'res/drawable-nodpi/icon_foreground.png').convert('RGBA')
-icon = Image.new('RGBA', front.size, '#17151F')
-icon.alpha_composite(front)
-m = front.width // 6
-icon.crop((m, m, front.width - m, front.width - m)).resize((512, 512), Image.LANCZOS).save(OUT / 'icon.png')
+# Like the app's icon, but from the full-size picture. The store rounds the corners itself.
+sun = Image.open(MAIN / 'assets/centred/3390.jpg').convert('RGB').crop((60, 60, 1020, 1020))
+icon = ImageChops.screen(sun, Image.new('RGB', sun.size, '#17151F'))
+icon.resize((512, 512), Image.LANCZOS).convert('RGBA').save(OUT / 'icon.png')
 
 # Totality over the landscape
 rows = list(csv.reader(open(MAIN / 'assets/sun.csv')))
