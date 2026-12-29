@@ -8,14 +8,21 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
 
-/** The app icon only opens the system's preview of the wallpaper, with its "Set wallpaper" button. */
+/** Choose one of the wallpapers, then see the system's preview of it with its "Set wallpaper" button. */
 public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        setTitle(R.string.choose);
+        setContentView(R.layout.main);
+        findViewById(R.id.landscape).setOnClickListener(v -> preview(EclipseWallpaper.class));
+        findViewById(R.id.centred).setOnClickListener(v -> preview(CentredWallpaper.class));
+    }
+
+    private void preview(Class<?> wallpaper) {
         try {
             startActivity(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
-                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, new ComponentName(this, EclipseWallpaper.class)));
+                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, new ComponentName(this, wallpaper)));
         } catch (ActivityNotFoundException e) {
             try {
                 startActivity(new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER));
@@ -23,6 +30,5 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, R.string.no_picker, Toast.LENGTH_LONG).show();
             }
         }
-        finish();
     }
 }

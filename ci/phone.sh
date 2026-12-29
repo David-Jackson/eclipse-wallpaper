@@ -41,29 +41,37 @@ adb shell settings put global auto_time 0
 adb shell settings put system screen_off_timeout 1800000
 adb logcat -c
 
-adb shell am start -W -n $PKG/.MainActivity
-sleep 9; shot 1-preview
-tap '^set wallpaper'
-sleep 3; shot 2-choice
-tap 'home screen' || true
-sleep 4
-adb shell input keyevent HOME; sleep 4; shot 3-home
-
-adb shell dumpsys wallpaper | grep -q "$PKG" || { echo 'not set as wallpaper'; exit 1; }
-
-# 12 August follows the clock
 adb shell cmd alarm set-timezone UTC > /dev/null || true
-for t in 19:50:00 20:29:50 20:30:35 20:45:00 21:21:00; do
-    adb shell input keyevent SLEEP; sleep 1
-    adb shell "TZ=UTC date 0812${t:0:2}${t:3:2}2027.${t:6:2}" > /dev/null
-    adb shell input keyevent WAKEUP; sleep 1; adb shell wm dismiss-keyguard
-    adb shell input keyevent HOME; sleep 4; shot "4-anniversary-${t//:/}"
-done
 
-# Tap an empty spot
-adb shell screenrecord --time-limit 25 --size 540x1200 /sdcard/tap.mp4 &
-sleep 2; adb shell input tap 540 1100
-wait $!; adb pull /sdcard/tap.mp4 shots/5-tap.mp4
+# try_out <name> <label in the app> <service>
+try_out() {
+    adb shell am start -W -n $PKG/.MainActivity
+    sleep 5; shot "$1-0-app"
+    tap "^$2"
+    sleep 9; shot "$1-1-preview"
+    tap '^set wallpaper'
+    sleep 3
+    tap 'home screen' || true
+    sleep 4
+    adb shell input keyevent HOME; sleep 4
+    adb shell dumpsys wallpaper | grep -q "$PKG.*$3" || { echo "$3 not set as wallpaper"; exit 1; }
+
+    # 12 August follows the clock
+    for t in 19:50:00 20:29:50 20:30:35 21:21:00; do
+        adb shell input keyevent SLEEP; sleep 1
+        adb shell "TZ=UTC date 0812${t:0:2}${t:3:2}2027.${t:6:2}" > /dev/null
+        adb shell input keyevent WAKEUP; sleep 1; adb shell wm dismiss-keyguard
+        adb shell input keyevent HOME; sleep 4; shot "$1-2-${t//:/}"
+    done
+
+    # Tap an empty spot
+    adb shell screenrecord --time-limit 25 --size 540x1200 /sdcard/tap.mp4 &
+    sleep 2; adb shell input tap 540 1100
+    wait $!; adb pull /sdcard/tap.mp4 "shots/$1-3-tap.mp4"
+}
+
+try_out landscape 'over the landscape' EclipseWallpaper
+try_out centred 'sun in the centre' CentredWallpaper
 
 adb shell dumpsys gfxinfo $PKG > shots/gfxinfo.txt || true
 adb shell dumpsys meminfo $PKG > shots/meminfo.txt || true

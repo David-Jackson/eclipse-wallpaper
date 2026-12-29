@@ -2,17 +2,20 @@
 
 An Android live wallpaper of the total solar eclipse of 12 August 2026, seen from 41.9997, -5.6816 in Spain.
 
-- The Sun crosses the sky in real time, from before first contact to sunset, and starts again: about 109 minutes a round.
+There are two to choose from: the Sun crossing the sky **over the landscape**, or the **Sun in the centre** of a black
+screen, held still while the eclipse goes on.
+
+- It runs in real time, from before first contact to sunset, and starts again: about 109 minutes a round.
 - Tap an empty spot on the home screen to watch the whole eclipse in 15 seconds. Tap again to stop.
 - Every 12 August it follows the clock: totality comes at 20:30:35, as it did on the day.
 
-The Suns come from a SeeStar S30 Pro timelapse and are drawn 3x their true size. The landscape was photographed from
-the same spot.
+The Suns come from a SeeStar S30 Pro timelapse. Over the landscape, which was photographed from the same spot, they are
+drawn 3x their true size.
 
 ## Installing
 
 Download `eclipse-wallpaper.apk` from the latest [release](https://github.com/David-Jackson/eclipse-wallpaper/releases)
-on the phone, open it and allow the install. Then open the **Eclipse 2026** app and tap **Set wallpaper**.
+on the phone, open it and allow the install. Then open the **Eclipse 2026** app, choose one and tap **Set wallpaper**.
 
 ## Building
 

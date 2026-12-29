@@ -50,6 +50,16 @@ final class Timeline {
         return lo + clip((want - CUMULATIVE[lo]) / (CUMULATIVE[hi] - CUMULATIVE[lo]));
     }
 
+    /** Index of the entry closest to a second, in an ascending list. */
+    static int nearest(int[] list, double second) {
+        int lo = 0, hi = list.length - 1;
+        while (lo < hi) {
+            int mid = (lo + hi) / 2;
+            if (list[mid + 1] - second <= second - list[mid]) lo = mid + 1; else hi = mid;
+        }
+        return lo;
+    }
+
     /** Milliseconds until the picture is worth drawing again. */
     static long wait(double second) {
         return Math.abs(second - TOTALITY) < 100 ? 1000 : 5000;

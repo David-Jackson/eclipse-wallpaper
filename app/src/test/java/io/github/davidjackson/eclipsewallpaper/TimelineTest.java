@@ -43,6 +43,16 @@ public class TimelineTest {
     }
 
     @Test
+    public void nearestPicture() {
+        int[] list = {0, 10, 20, 21, 22, 30};
+        assertEquals(0, Timeline.nearest(list, 0));
+        assertEquals(0, Timeline.nearest(list, 4.9));
+        assertEquals(1, Timeline.nearest(list, 5.1));
+        assertEquals(3, Timeline.nearest(list, 21.2));
+        assertEquals(5, Timeline.nearest(list, 99));
+    }
+
+    @Test
     public void wholePathIsOnScreen() {
         int[][] screens = {{1080, 1920}, {1080, 2400}, {1440, 3120}, {1080, 2640}, {2400, 1080}, {2200, 2480}, {720, 1600}};
         for (int[] s : screens) {
